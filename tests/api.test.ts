@@ -19,6 +19,7 @@ vi.mock("@/lib/db", () => ({
 }));
 
 import { GET as getFeed } from "@/app/api/feed/route";
+import { POST as loopFeed } from "@/app/api/feed/loop/route";
 import { POST as postSwipe } from "@/app/api/swipe/route";
 import { GET as getMatches } from "@/app/api/matches/route";
 
@@ -145,5 +146,34 @@ describe("API Route Handlers", () => {
     const feedRes = await getFeed();
     const feedBody = (await feedRes.json()) as FeedResponse;
     expect(feedBody.profiles.some((p) => p.id === mutualId)).toBe(false);
+  });
+
+  it("POST /api/feed/loop re-queues non-matched profiles while preserving existing mutual matches", async () => {
+    const mutualId = INCOMING_LIKE_PROFILE_IDS[0];
+    await postSwipe(
+      new Request("http://localhost/api/swipe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profileId: "profile_01", action: "PASS" }),
+      })
+    );
+    await postSwipe(
+      new Request("http://localhost/api/swipe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profileId: mutualId, action: "LIKE" }),
+      })
+    );
+
+    const loopRes = await loopFeed();
+    expect(loopRes.status).toBe(200);
+    const loopBody = (await loopRes.json()) as FeedResponse;
+    expect(loopBody.profiles.some((p) => p.id === "profile_01")).toBe(true);
+    expect(loopBody.profiles.some((p) => p.id === mutualId)).toBe(false);
+
+    const matchesRes = await getMatches();
+    const matchesBody = (await matchesRes.json()) as MatchesResponse;
+    expect(matchesBody.matches).toHaveLength(1);
+    expect(matchesBody.matches[0]?.profile.id).toBe(mutualId);
   });
 });

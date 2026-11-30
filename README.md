@@ -46,6 +46,7 @@ src/
 │   ├── layout.tsx                # Root layout & Google fonts
 │   └── api/
 │       ├── feed/route.ts         # GET /api/feed
+│       ├── feed/loop/route.ts    # POST /api/feed/loop
 │       ├── swipe/route.ts        # POST /api/swipe
 │       └── matches/route.ts      # GET /api/matches
 ├── components/
@@ -125,6 +126,12 @@ Returns all unswiped profiles for the active user in deterministic order.
   ]
 }
 ```
+
+### `POST /api/feed/loop`
+
+Re-queues non-matched profiles when the user reaches the end of the discovery deck so discovery can continue in a loop while preserving confirmed mutual matches.
+
+---
 
 ### `POST /api/swipe`
 

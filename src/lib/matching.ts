@@ -269,3 +269,41 @@ export async function getMutualMatches(
     profile: toPublicProfile(match.matchedProfile),
   }));
 }
+
+export async function loopDiscoveryQueue(
+  userId: string = CURRENT_USER_ID,
+  db: PrismaClient = prisma
+): Promise<PublicProfile[]> {
+  await ensureServerlessDbReady(db);
+
+  await db.$transaction(async (tx) => {
+    const existingMatches = await tx.match.findMany({
+      where: { userId },
+      select: { matchedProfileId: true },
+    });
+    const matchedIds = existingMatches.map((m) => m.matchedProfileId);
+
+    await tx.swipe.deleteMany({
+      where: {
+        swiperId: userId,
+        ...(matchedIds.length > 0
+          ? { swipedProfileId: { notIn: matchedIds } }
+          : {}),
+      },
+    });
+
+    // If every single profile is already matched, allow full replay by clearing swipes
+    const remainingCount = await tx.profile.count({
+      where: {
+        id: { not: userId },
+        swipes: { none: { swiperId: userId } },
+      },
+    });
+    if (remainingCount === 0) {
+      await tx.match.deleteMany({ where: { userId } });
+      await tx.swipe.deleteMany({ where: { swiperId: userId } });
+    }
+  });
+
+  return getFeedProfiles(userId, db);
+}
