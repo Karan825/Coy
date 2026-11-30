@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Environment
+.env
+.env*.local
+
+# SQLite databases
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-wal
+prisma/*.db-shm
+tests/*.db*
+
+# Debug & OS
+npm-debug.log*
+.DS_Store
+Thumbs.db

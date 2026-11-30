@@ -1,0 +1,422 @@
+import type { PrismaClient } from "@prisma/client";
+import { CURRENT_USER_ID, DEFAULT_USER_PROFILE } from "./constants";
+
+export interface SeedProfileData {
+  id: string;
+  name: string;
+  age: number;
+  photoUrl: string;
+  bio: string;
+  city: string;
+  interests: string[];
+  sortOrder: number;
+}
+
+export const SEED_PROFILES: SeedProfileData[] = [
+  {
+    id: "profile_01",
+    name: "Aarav",
+    age: 23,
+    photoUrl: "/profiles/profile-01.jpg",
+    bio: "Building audio tools by day, hunting for the best filter kaapi in Indiranagar by evening.",
+    city: "Bangalore",
+    interests: ["Specialty Coffee", "Indie Music", "Cycling", "Film"],
+    sortOrder: 1,
+  },
+  {
+    id: "profile_02",
+    name: "Meera",
+    age: 22,
+    photoUrl: "/profiles/profile-02.jpg",
+    bio: "Architecture student who takes too many photos of warm sunlight and stray cats.",
+    city: "Mumbai",
+    interests: ["Architecture", "35mm Film", "Pottery", "Matcha"],
+    sortOrder: 2,
+  },
+  {
+    id: "profile_03",
+    name: "Zara",
+    age: 24,
+    photoUrl: "/profiles/profile-03.jpg",
+    bio: "Editorial designer. Always down for Sunday gallery walks or debating pasta shapes.",
+    city: "New Delhi",
+    interests: ["Typography", "Art Galleries", "Cooking", "Jazz"],
+    sortOrder: 3,
+  },
+  {
+    id: "profile_04",
+    name: "Rohan",
+    age: 21,
+    photoUrl: "/profiles/profile-04.jpg",
+    bio: "Final-year CS at IIT Delhi. Trying to balance robotics club with learning acoustic guitar.",
+    city: "IIT Delhi",
+    interests: ["Guitar", "Robotics", "Badminton", "Sci-Fi"],
+    sortOrder: 4,
+  },
+  {
+    id: "profile_05",
+    name: "Kiara",
+    age: 23,
+    photoUrl: "/profiles/profile-05.jpg",
+    bio: "Bookstore browser, amateur baker, and loyal supporter of slow Saturday mornings.",
+    city: "Pune",
+    interests: ["Sourdough", "Fiction", "Vinyl", "Hiking"],
+    sortOrder: 5,
+  },
+  {
+    id: "profile_06",
+    name: "Ananya",
+    age: 22,
+    photoUrl: "/profiles/profile-06.jpg",
+    bio: "Product designer into clean interfaces, cold brew, and spontaneous road trips to Coorg.",
+    city: "Bangalore",
+    interests: ["UI Design", "Road Trips", "Bouldering", "Podcasts"],
+    sortOrder: 6,
+  },
+  {
+    id: "profile_07",
+    name: "Kabir",
+    age: 25,
+    photoUrl: "/profiles/profile-07.jpg",
+    bio: "Documentary editor who never skips movie credits. Tell me your favorite comfort meal.",
+    city: "Mumbai",
+    interests: ["Cinema", "Running", "Street Food", "Photography"],
+    sortOrder: 7,
+  },
+  {
+    id: "profile_08",
+    name: "Riya",
+    age: 21,
+    photoUrl: "/profiles/profile-08.jpg",
+    bio: "Economics & philosophy undergrad. Equally happy at a live gig or a quiet library corner.",
+    city: "Ashoka University",
+    interests: ["Live Music", "Philosophy", "Tennis", "Thrift Shopping"],
+    sortOrder: 8,
+  },
+  {
+    id: "profile_09",
+    name: "Vivaan",
+    age: 24,
+    photoUrl: "/profiles/profile-09.jpg",
+    bio: "Climate tech analyst. Looking for someone to split wood-fired pizza and weekend treks with.",
+    city: "Hyderabad",
+    interests: ["Sustainability", "Trekking", "Board Games", "Pizza"],
+    sortOrder: 9,
+  },
+  {
+    id: "profile_10",
+    name: "Sana",
+    age: 23,
+    photoUrl: "/profiles/profile-10.jpg",
+    bio: "Illustrator and plant parent to eleven ferns. Big fan of rainy evenings and chai.",
+    city: "Jaipur",
+    interests: ["Illustration", "Botany", "Ceramics", "Chai"],
+    sortOrder: 10,
+  },
+  {
+    id: "profile_11",
+    name: "Arjun",
+    age: 26,
+    photoUrl: "/profiles/profile-11.jpg",
+    bio: "Chef-in-training experimenting with regional spices and minimal-ingredient desserts.",
+    city: "Chennai",
+    interests: ["Culinary", "Surfing", "Jazz", "Markets"],
+    sortOrder: 11,
+  },
+  {
+    id: "profile_12",
+    name: "Tara",
+    age: 22,
+    photoUrl: "/profiles/profile-12.jpg",
+    bio: "Journalism grad student. Will remember every tiny detail of a story you tell me.",
+    city: "Delhi University",
+    interests: ["Writing", "Museums", "Espresso", "Pilates"],
+    sortOrder: 12,
+  },
+  {
+    id: "profile_13",
+    name: "Dev",
+    age: 24,
+    photoUrl: "/profiles/profile-13.jpg",
+    bio: "Hardware engineer tinkering with mechanical keyboards and analog synths.",
+    city: "Bangalore",
+    interests: ["Synthesizers", "Keyboards", "Formula 1", "Ramen"],
+    sortOrder: 13,
+  },
+  {
+    id: "profile_14",
+    name: "Neha",
+    age: 25,
+    photoUrl: "/profiles/profile-14.jpg",
+    bio: "Pediatric resident who unwinds with sunrise runs along Marine Drive and classic novels.",
+    city: "Mumbai",
+    interests: ["Marathon", "Classics", "Yoga", "Gelato"],
+    sortOrder: 14,
+  },
+  {
+    id: "profile_15",
+    name: "Vikram",
+    age: 23,
+    photoUrl: "/profiles/profile-15.jpg",
+    bio: "Data storyteller who turns messy spreadsheets into maps. Always planning the next train trip.",
+    city: "Hyderabad",
+    interests: ["Cartography", "Train Travel", "Chess", "Filter Coffee"],
+    sortOrder: 15,
+  },
+  {
+    id: "profile_16",
+    name: "Maya",
+    age: 22,
+    photoUrl: "/profiles/profile-16.jpg",
+    bio: "Sound designer collecting weird field recordings and vintage cassettes.",
+    city: "Kochi",
+    interests: ["Sound Design", "Cassettes", "Kayaking", "Indie Cinema"],
+    sortOrder: 16,
+  },
+  {
+    id: "profile_17",
+    name: "Siddharth",
+    age: 25,
+    photoUrl: "/profiles/profile-17.jpg",
+    bio: "Fintech backend dev. I take trivia nights way too seriously and love dosa Sundays.",
+    city: "Bangalore",
+    interests: ["Trivia", "Cricket", "South Indian Food", "Running"],
+    sortOrder: 17,
+  },
+  {
+    id: "profile_18",
+    name: "Aisha",
+    age: 24,
+    photoUrl: "/profiles/profile-18.jpg",
+    bio: "Fashion textile researcher obsessed with handloom crafts and golden hour portraits.",
+    city: "Ahmedabad",
+    interests: ["Textiles", "Photography", "Travel", "Matcha"],
+    sortOrder: 18,
+  },
+  {
+    id: "profile_19",
+    name: "Naina",
+    age: 21,
+    photoUrl: "/profiles/profile-19.jpg",
+    bio: "BITS Pilani senior. Stargazing on campus roofs, late-night maggi, and indie rock.",
+    city: "BITS Pilani",
+    interests: ["Astronomy", "Indie Rock", "Debate", "Sketching"],
+    sortOrder: 19,
+  },
+  {
+    id: "profile_20",
+    name: "Kunal",
+    age: 26,
+    photoUrl: "/profiles/profile-20.jpg",
+    bio: "Industrial designer sketching furniture concepts in neighborhood cafes.",
+    city: "New Delhi",
+    interests: ["Industrial Design", "Woodworking", "Cycling", "Espresso"],
+    sortOrder: 20,
+  },
+  {
+    id: "profile_21",
+    name: "Aditya",
+    age: 23,
+    photoUrl: "/profiles/profile-21.jpg",
+    bio: "ML researcher by week, amateur stand-up open-mic regular on Thursdays.",
+    city: "IIT Bombay",
+    interests: ["AI Research", "Comedy", "Squash", "Podcasts"],
+    sortOrder: 21,
+  },
+  {
+    id: "profile_22",
+    name: "Ira",
+    age: 24,
+    photoUrl: "/profiles/profile-22.jpg",
+    bio: "Brand strategist with a soft spot for handwritten postcards and acoustic sets.",
+    city: "Kolkata",
+    interests: ["Postcards", "Acoustic Music", "Book Clubs", "Tea"],
+    sortOrder: 22,
+  },
+  {
+    id: "profile_23",
+    name: "Ishaan",
+    age: 22,
+    photoUrl: "/profiles/profile-23.jpg",
+    bio: "Skateboarding around Cubbon Park and learning how to make proper Neapolitan dough.",
+    city: "Bangalore",
+    interests: ["Skateboarding", "Pizza", "Graphic Novels", "Lo-Fi"],
+    sortOrder: 23,
+  },
+  {
+    id: "profile_24",
+    name: "Diya",
+    age: 23,
+    photoUrl: "/profiles/profile-24.jpg",
+    bio: "Marine conservation volunteer who feels most at home near coastal cliffs.",
+    city: "Goa",
+    interests: ["Diving", "Oceanography", "Journaling", "Surfing"],
+    sortOrder: 24,
+  },
+  {
+    id: "profile_25",
+    name: "Neel",
+    age: 25,
+    photoUrl: "/profiles/profile-25.jpg",
+    bio: "Book editor and weekend cyclist. Ask me for an absurdly specific book recommendation.",
+    city: "Chennai",
+    interests: ["Publishing", "Cycling", "Crosswords", "Cold Brew"],
+    sortOrder: 25,
+  },
+  {
+    id: "profile_26",
+    name: "Kavya",
+    age: 22,
+    photoUrl: "/profiles/profile-26.jpg",
+    bio: "Classical dancer exploring contemporary choreography and synth-pop.",
+    city: "Hyderabad",
+    interests: ["Dance", "Synth-Pop", "Theater", "Photography"],
+    sortOrder: 26,
+  },
+  {
+    id: "profile_27",
+    name: "Sanya",
+    age: 24,
+    photoUrl: "/profiles/profile-27.jpg",
+    bio: "UX researcher curious about how people build habits. Always up for a museum walk.",
+    city: "Chennai",
+    interests: ["Psychology", "Museums", "Baking", "Badminton"],
+    sortOrder: 27,
+  },
+  {
+    id: "profile_28",
+    name: "Aman",
+    age: 27,
+    photoUrl: "/profiles/profile-28.jpg",
+    bio: "Landscape architect planting pocket forests and hunting down old vinyl records.",
+    city: "Chandigarh",
+    interests: ["Urban Nature", "Vinyl", "Architecture", "Hiking"],
+    sortOrder: 28,
+  },
+  {
+    id: "profile_29",
+    name: "Pooja",
+    age: 23,
+    photoUrl: "/profiles/profile-29.jpg",
+    bio: "Film colorist who notices lighting in every restaurant. Big fan of momos and jazz.",
+    city: "Mumbai",
+    interests: ["Color Grading", "Cinema", "Jazz", "Street Food"],
+    sortOrder: 29,
+  },
+  {
+    id: "profile_30",
+    name: "Reyansh",
+    age: 24,
+    photoUrl: "/profiles/profile-30.jpg",
+    bio: "Creative technologist building interactive installations and baking banana bread.",
+    city: "Kolkata",
+    interests: ["Creative Coding", "Installations", "Baking", "Table Tennis"],
+    sortOrder: 30,
+  },
+  {
+    id: "profile_31",
+    name: "Tanya",
+    age: 22,
+    photoUrl: "/profiles/profile-31.jpg",
+    bio: "Law student at NLSIU who unwinds with true crime podcasts and evening swims.",
+    city: "NLSIU Bangalore",
+    interests: ["Swimming", "Podcasts", "Debate", "Matcha"],
+    sortOrder: 31,
+  },
+  {
+    id: "profile_32",
+    name: "Nikhil",
+    age: 25,
+    photoUrl: "/profiles/profile-32.jpg",
+    bio: "Astrophotographer chasing dark skies outside the city every new moon.",
+    city: "Pune",
+    interests: ["Astrophotography", "Camping", "Coffee", "Astronomy"],
+    sortOrder: 32,
+  },
+];
+
+export const INCOMING_LIKE_PROFILE_IDS: readonly string[] = [
+  "profile_02",
+  "profile_04",
+  "profile_06",
+  "profile_09",
+  "profile_12",
+  "profile_15",
+  "profile_19",
+  "profile_23",
+  "profile_27",
+  "profile_30",
+];
+
+export async function seedDatabase(
+  db: PrismaClient,
+  options: { reset?: boolean } = {}
+): Promise<void> {
+  if (options.reset) {
+    await db.match.deleteMany();
+    await db.swipe.deleteMany();
+    await db.incomingLike.deleteMany();
+    await db.profile.deleteMany();
+    await db.user.deleteMany();
+  }
+
+  await db.user.upsert({
+    where: { id: CURRENT_USER_ID },
+    update: {
+      name: DEFAULT_USER_PROFILE.name,
+      age: DEFAULT_USER_PROFILE.age,
+      photoUrl: DEFAULT_USER_PROFILE.photoUrl,
+      bio: DEFAULT_USER_PROFILE.bio,
+      city: DEFAULT_USER_PROFILE.city,
+    },
+    create: {
+      id: DEFAULT_USER_PROFILE.id,
+      name: DEFAULT_USER_PROFILE.name,
+      age: DEFAULT_USER_PROFILE.age,
+      photoUrl: DEFAULT_USER_PROFILE.photoUrl,
+      bio: DEFAULT_USER_PROFILE.bio,
+      city: DEFAULT_USER_PROFILE.city,
+    },
+  });
+
+  for (const profile of SEED_PROFILES) {
+    await db.profile.upsert({
+      where: { id: profile.id },
+      update: {
+        name: profile.name,
+        age: profile.age,
+        photoUrl: profile.photoUrl,
+        bio: profile.bio,
+        city: profile.city,
+        interests: JSON.stringify(profile.interests),
+        sortOrder: profile.sortOrder,
+      },
+      create: {
+        id: profile.id,
+        name: profile.name,
+        age: profile.age,
+        photoUrl: profile.photoUrl,
+        bio: profile.bio,
+        city: profile.city,
+        interests: JSON.stringify(profile.interests),
+        sortOrder: profile.sortOrder,
+      },
+    });
+  }
+
+  for (const profileId of INCOMING_LIKE_PROFILE_IDS) {
+    await db.incomingLike.upsert({
+      where: {
+        fromProfileId_toUserId: {
+          fromProfileId: profileId,
+          toUserId: CURRENT_USER_ID,
+        },
+      },
+      update: {},
+      create: {
+        fromProfileId: profileId,
+        toUserId: CURRENT_USER_ID,
+      },
+    });
+  }
+}

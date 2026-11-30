@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum SwipeAction {
+  LIKE
+  PASS
+}
+
+model User {
+  id            String         @id
+  name          String
+  age           Int
+  photoUrl      String
+  bio           String
+  city          String
+  createdAt     DateTime       @default(now())
+  swipes        Swipe[]
+  matches       Match[]
+  incomingLikes IncomingLike[]
+}
+
+model Profile {
+  id            String         @id
+  name          String
+  age           Int
+  photoUrl      String
+  bio           String
+  city          String
+  interests     String
+  sortOrder     Int            @default(0)
+  createdAt     DateTime       @default(now())
+  swipes        Swipe[]
+  matches       Match[]
+  incomingLikes IncomingLike[]
+}
+
+model Swipe {
+  id              String      @id @default(cuid())
+  swiperId        String
+  swipedProfileId String
+  action          SwipeAction
+  createdAt       DateTime    @default(now())
+
+  swiper        User    @relation(fields: [swiperId], references: [id], onDelete: Cascade)
+  swipedProfile Profile @relation(fields: [swipedProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([swiperId, swipedProfileId])
+  @@index([swiperId])
+}
+
+model IncomingLike {
+  id            String   @id @default(cuid())
+  fromProfileId String
+  toUserId      String
+  createdAt     DateTime @default(now())
+
+  fromProfile Profile @relation(fields: [fromProfileId], references: [id], onDelete: Cascade)
+  toUser      User    @relation(fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@unique([fromProfileId, toUserId])
+  @@index([toUserId])
+}
+
+model Match {
+  id               String   @id @default(cuid())
+  userId           String
+  matchedProfileId String
+  createdAt        DateTime @default(now())
+
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  matchedProfile Profile @relation(fields: [matchedProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchedProfileId])
+  @@index([userId, createdAt])
+}
