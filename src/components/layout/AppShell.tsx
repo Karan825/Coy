@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 interface AppShellProps {
   children: React.ReactNode;
   matchCount?: number;
+  lockViewport?: boolean;
 }
 
 const PRIMARY_TABS = [
@@ -16,7 +17,11 @@ const PRIMARY_TABS = [
   { href: "/discover", label: "Discover", icon: Flame },
 ] as const;
 
-export function AppShell({ children, matchCount = 0 }: AppShellProps) {
+export function AppShell({
+  children,
+  matchCount = 0,
+  lockViewport = false,
+}: AppShellProps) {
   const pathname = usePathname();
 
   const isActive = (href: string) => {
@@ -25,9 +30,14 @@ export function AppShell({ children, matchCount = 0 }: AppShellProps) {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div
+      className={cn(
+        "flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-x-clip",
+        lockViewport ? "h-dvh overflow-hidden" : "min-h-dvh"
+      )}
+    >
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)]/80 bg-[var(--bg-canvas)]/88 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-[var(--border-hairline)]/80 bg-[var(--bg-canvas)]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4 sm:px-6 md:grid md:grid-cols-3">
           {/* Left: Wordmark */}
           <div className="flex items-center justify-self-start">
@@ -68,8 +78,8 @@ export function AppShell({ children, matchCount = 0 }: AppShellProps) {
                       layoutId="desktop-nav-pill"
                       transition={{
                         type: "spring",
-                        stiffness: 420,
-                        damping: 32,
+                        stiffness: 440,
+                        damping: 34,
                       }}
                       className="absolute inset-0 rounded-full bg-[var(--text-primary)] shadow-xs"
                       aria-hidden="true"
@@ -121,7 +131,14 @@ export function AppShell({ children, matchCount = 0 }: AppShellProps) {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pb-20 pt-3 sm:px-6 md:pb-5 md:pt-4">
+      <main
+        className={cn(
+          "mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 sm:px-6",
+          lockViewport
+            ? "min-h-0 overflow-hidden pb-[74px] pt-2 md:pb-4 md:pt-3"
+            : "pb-24 pt-5 md:pb-8 md:pt-6"
+        )}
+      >
         {children}
       </main>
 
@@ -155,8 +172,8 @@ export function AppShell({ children, matchCount = 0 }: AppShellProps) {
                       layoutId="mobile-nav-pill"
                       transition={{
                         type: "spring",
-                        stiffness: 420,
-                        damping: 32,
+                        stiffness: 440,
+                        damping: 34,
                       }}
                       className={cn(
                         "absolute inset-0 rounded-full",

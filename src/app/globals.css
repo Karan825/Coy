@@ -20,17 +20,19 @@
   box-sizing: border-box;
 }
 
-html {
+html,
+body {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
 }
 
 body {
-  margin: 0;
   min-height: 100dvh;
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -46,6 +48,19 @@ h3,
 :focus-visible {
   outline: 2px solid var(--accent-like);
   outline-offset: 2px;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
