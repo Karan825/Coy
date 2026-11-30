@@ -13,6 +13,7 @@ import {
 import {
   AlertCircle,
   Heart,
+  MapPin,
   RefreshCw,
   RotateCcw,
   X,
@@ -37,7 +38,6 @@ interface SwipeDeckProps {
 
 const SWIPE_OFFSET_THRESHOLD = 80;
 const SWIPE_VELOCITY_THRESHOLD = 360;
-const STACK_PERSPECTIVE = 1000;
 
 interface StackCardItemProps {
   profile: PublicProfile;
@@ -48,7 +48,11 @@ interface StackCardItemProps {
   isModalOpen: boolean;
   sharedDragX: MotionValue<number>;
   onFlipChange: (flipped: boolean) => void;
-  onSwipe: (profile: PublicProfile, action: SwipeActionType, velocity: number) => void;
+  onSwipe: (
+    profile: PublicProfile,
+    action: SwipeActionType,
+    velocity: number
+  ) => void;
 }
 
 function StackCardItem({
@@ -62,7 +66,6 @@ function StackCardItem({
   onFlipChange,
   onSwipe,
 }: StackCardItemProps) {
-  // Each card owns its own x MotionValue so exiting cards fly out seamlessly from their exact release position
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-240, 0, 240], [-14, 0, 14]);
   const likeOpacity = useTransform(x, [16, 82], [0, 1]);
@@ -109,23 +112,20 @@ function StackCardItem({
     sharedDragX.set(0);
   };
 
+  // Pure 2D layered stack with opaque cards (opacity: 1) so images never bleed through or superimpose
   const targetScale = 1 - stackIndex * 0.045;
   const targetY = stackIndex * 11;
-  const targetZ = -stackIndex * 14;
-  const targetOpacity = 1 - stackIndex * 0.14;
 
   const cardVariants = {
     enter: {
       scale: 0.9,
-      y: 26,
-      z: -42,
-      opacity: 0,
+      y: 28,
+      opacity: 1,
     },
     stack: {
       scale: targetScale,
       y: targetY,
-      z: targetZ,
-      opacity: targetOpacity,
+      opacity: 1,
     },
     exit: (meta?: { dir: 1 | -1; velocity: number }) => {
       const dir = meta?.dir ?? 1;
@@ -136,10 +136,23 @@ function StackCardItem({
         opacity: 0,
         zIndex: 50,
         transition: {
-          type: "spring" as const,
-          stiffness: 360,
-          damping: 32,
-          velocity: meta?.velocity ?? 0,
+          x: {
+            type: "spring" as const,
+            stiffness: 360,
+            damping: 32,
+            velocity: meta?.velocity ?? 0,
+          },
+          y: {
+            type: "spring" as const,
+            stiffness: 360,
+            damping: 32,
+          },
+          rotate: {
+            type: "spring" as const,
+            stiffness: 360,
+            damping: 32,
+          },
+          opacity: { duration: 0.14, delay: 0.12 },
         },
       };
     },
@@ -150,7 +163,8 @@ function StackCardItem({
       style={{
         x,
         rotate,
-        zIndex: totalVisible - stackIndex,
+        zIndex: (totalVisible - stackIndex) * 10,
+        isolation: "isolate",
       }}
       variants={cardVariants}
       initial="enter"
@@ -206,7 +220,6 @@ export function SwipeDeck({ currentUser }: SwipeDeckProps) {
     velocity: 0,
   });
 
-  // Shared drag value solely for coupled side button scale/opacity emphasis
   const sharedDragX = useMotionValue(0);
   const likeBtnScale = useTransform(sharedDragX, [0, 120], [1, 1.14]);
   const passBtnScale = useTransform(sharedDragX, [-120, 0], [1.14, 1]);
@@ -407,7 +420,7 @@ export function SwipeDeck({ currentUser }: SwipeDeckProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeMatch, activeProfile, commitSwipe, isFlipped, isLoading]);
 
-  const visibleStack = profiles.slice(0, 4);
+  const visibleStack = profiles.slice(0, 3);
 
   return (
     <AppShell matchCount={matchCount} lockViewport>
@@ -446,26 +459,19 @@ export function SwipeDeck({ currentUser }: SwipeDeckProps) {
 
         {/* Loading Skeleton */}
         {(isLoading || isLooping) && (
-          <div
-            style={{ height: "clamp(420px, 64dvh, 535px)" }}
-            className="w-full max-w-[360px] overflow-hidden rounded-[26px] border border-[var(--border-hairline)] bg-white shadow-sm"
-            aria-label="Loading profiles"
-          >
-            <div className="h-[74%] w-full animate-pulse bg-[#eee8e0]" />
-            <div className="space-y-2.5 px-5 py-4">
-              <div className="h-6 w-36 animate-pulse rounded-lg bg-[#eee8e0]" />
-              <div className="h-4 w-full animate-pulse rounded-md bg-[#f3eee7]" />
-              <div className="flex gap-1.5 pt-1">
-                <div className="h-5 w-16 animate-pulse rounded-full bg-[#f3eee7]" />
-                <div className="h-5 w-20 animate-pulse rounded-full bg-[#f3eee7]" />
-              </div>
-            </div>
+          <div className="flex w-full max-w-[350px] flex-col gap-4">
+            <div
+              style={{ height: "clamp(340px, 54dvh, 445px)" }}
+              className="w-full animate-pulse rounded-[28px] border border-[var(--border-hairline)] bg-[#ebe4da]"
+              aria-label="Loading profiles"
+            />
+            <div className="h-14 w-full animate-pulse rounded-2xl border border-[var(--border-hairline)] bg-white" />
           </div>
         )}
 
         {/* Initial Load Error */}
         {!isLoading && !isLooping && loadError && (
-          <div className="flex w-full max-w-[360px] flex-col items-center rounded-[26px] border border-[var(--border-hairline)] bg-white px-6 py-12 text-center shadow-sm">
+          <div className="flex w-full max-w-[350px] flex-col items-center rounded-[28px] border border-[var(--border-hairline)] bg-white px-6 py-12 text-center shadow-sm">
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#fdecef] text-[var(--accent-like)]">
               <AlertCircle className="h-6 w-6" />
             </div>
@@ -488,7 +494,8 @@ export function SwipeDeck({ currentUser }: SwipeDeckProps) {
 
         {/* Active Card Stage */}
         {!isLoading && !isLooping && !loadError && activeProfile && (
-          <>
+          <div className="flex w-full flex-col items-center">
+            {/* Row: [Pass] [Framed Photo Stack] [Like] */}
             <div className="flex w-full items-center justify-center md:gap-9 lg:gap-12">
               {/* Desktop Left Pass Button */}
               <div className="hidden flex-col items-center gap-2 md:flex">
@@ -512,13 +519,10 @@ export function SwipeDeck({ currentUser }: SwipeDeckProps) {
                 </span>
               </div>
 
-              {/* 3D Perspective Card Stack */}
+              {/* Clean Photo Card Stack */}
               <div
-                style={{
-                  perspective: `${STACK_PERSPECTIVE}px`,
-                  height: "clamp(420px, 64dvh, 535px)",
-                }}
-                className="relative w-full max-w-[360px] shrink-0"
+                style={{ height: "clamp(340px, 54dvh, 445px)" }}
+                className="relative w-full max-w-[350px] shrink-0"
               >
                 <AnimatePresence
                   initial={false}
@@ -572,8 +576,35 @@ export function SwipeDeck({ currentUser }: SwipeDeckProps) {
               </div>
             </div>
 
-            {/* Mobile Action Controls directly below card */}
-            <div className="mt-4 flex items-center justify-center gap-8 md:hidden">
+            {/* Detached Floating Name & Location Plate below the Photo (never attached to the photo) */}
+            <div className="mt-5 w-full max-w-[350px]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeProfile.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-white px-5 py-3 shadow-[0_10px_28px_-10px_rgba(22,20,26,0.09)]"
+                >
+                  <div className="min-w-0">
+                    <h2 className="font-display truncate text-[20px] font-bold leading-tight tracking-tight text-[var(--text-primary)]">
+                      {activeProfile.name}
+                      <span className="ml-1.5 font-medium text-[var(--text-secondary)]">
+                        {activeProfile.age}
+                      </span>
+                    </h2>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--bg-subtle)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--accent-like)]" />
+                    {activeProfile.city}
+                  </span>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* Mobile Action Controls directly below Name & Location plate */}
+            <div className="mt-3.5 flex items-center justify-center gap-8 md:hidden">
               <motion.button
                 type="button"
                 aria-label={`Pass on ${activeProfile.name}`}
@@ -598,7 +629,7 @@ export function SwipeDeck({ currentUser }: SwipeDeckProps) {
                 <Heart className="h-6 w-6 fill-white" strokeWidth={2.2} />
               </motion.button>
             </div>
-          </>
+          </div>
         )}
       </div>
 
